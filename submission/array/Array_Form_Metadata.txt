@@ -1,0 +1,8 @@
+TITLE
+Maintainer Prioritization in npm Supply Chains: Objectives, Representation Sensitivity, and Metadata Limits
+
+ABSTRACT
+Teams that use dependency graphs to prioritize npm maintainer accounts can obtain different rankings depending on whether the graph preserves package versions. We test whether that representation choice changes which applications enter the scope of a fixed-budget review. We froze two five-account selections before collecting evidence from two catalogs of self-hosted applications. We traced declared production dependencies in committed lockfiles and linked locked package versions to observed npm maintainer records. In YunoHost, 164 of 215 paired comparisons were resolved. Three applications had documented coverage only under the name-based selection and two only under the version-based selection. The share of applications covered by exactly one selection lies between 2.3% and 26.0%. In Awesome-Selfhosted, 88 of 155 comparisons were resolved, with no confirmed changes and a bound of 0–43.2%. The evidence permits either selection to cover more applications overall in each catalog. These findings show why a review team should compare the identities of covered applications and report unresolved cases alongside coverage totals.
+
+KEYWORDS
+Software supply chain security; dependency graphs; npm; maintainer prioritization; empirical software engineering

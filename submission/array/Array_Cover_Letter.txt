@@ -1,0 +1,11 @@
+Dear Editors,
+
+Please consider “Maintainer Prioritization in npm Supply Chains: Objectives, Representation Sensitivity, and Metadata Limits” as a regular research paper transferred from Information and Software Technology.
+
+This empirical study examines how choices in dependency graph construction affect software supply-chain reviews. We compare two equally sized sets of npm maintainer accounts and use committed lockfiles and exact-version registry records to test which applications each set covers. The YunoHost catalog contains five confirmed changes in documented coverage. The separate Awesome-Selfhosted catalog shows how gaps in dependency evidence limit conclusions about overall coverage. The replication materials rerun the paired comparisons and document the evidence for each confirmed change.
+
+The study fits Array's software engineering and cybersecurity scope by examining the use of dependency data in a concrete security review decision. Its conclusions concern documented dependency paths and observed account associations.
+
+Sincerely,
+Shahriar Hasan
+Corresponding author

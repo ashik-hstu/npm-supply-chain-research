@@ -1,0 +1,5 @@
+- Two npm graph representations change which applications a review covers.
+- Five of 215 YunoHost projects have confirmed changes in documented coverage.
+- Unresolved YunoHost comparisons leave turnover between 2.3% and 26.0%.
+- In Awesome-Selfhosted, 88 of 155 paired comparisons were resolved.
+- Lockfiles and exact-version registry observations support the paired checks.

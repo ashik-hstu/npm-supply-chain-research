@@ -1,0 +1,91 @@
+\documentclass[3p]{elsarticle}
+\usepackage{amsmath,booktabs,tabularx,hyperref}
+\begin{document}
+\begin{frontmatter}
+\title{Maintainer Prioritization in npm Supply Chains: Objectives, Representation Sensitivity, and Metadata Limits}
+\author{Anonymous authors}
+\begin{abstract}
+Teams that use dependency graphs to prioritize npm maintainer accounts can obtain different rankings depending on whether the graph preserves package versions. We test whether that representation choice changes which applications enter the scope of a fixed-budget review. We froze two five-account selections before collecting evidence from two catalogs of self-hosted applications. We traced declared production dependencies in committed lockfiles and linked locked package versions to observed npm maintainer records. In YunoHost, 164 of 215 paired comparisons were resolved. Three applications had documented coverage only under the name-based selection and two only under the version-based selection. The share of applications covered by exactly one selection lies between 2.3\% and 26.0\%. In Awesome-Selfhosted, 88 of 155 comparisons were resolved, with no confirmed changes and a bound of 0--43.2\%. The evidence permits either selection to cover more applications overall in each catalog. These findings show why a review team should compare the identities of covered applications and report unresolved cases alongside coverage totals.
+\end{abstract}
+\begin{keyword}
+Software supply chain security \sep dependency graphs \sep npm \sep maintainer prioritization \sep empirical software engineering
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+A software supply-chain team can review only a limited number of maintainer accounts. The graph used to rank those accounts affects which applications the team can associate with its selection. A path through a graph grouped by package name can join edges that refer to incompatible versions of the same dependency. Keeping exact versions along the path changes the ranking when it removes those connections.
+
+Prior work measures how dependency depth changes technical leverage in npm~\cite{samaana2025} and how coordinated interventions or version pinning change dependency outcomes~\cite{he2025}. Other studies use client and library evidence to investigate vulnerability propagation~\cite{gao2025emse}. We study a different decision: whether two account selections of the same size bring different applications into documented review scope. We evaluate the selections against evidence from applications outside the graph cohort used to rank the accounts.
+
+The paper asks two questions. How do graph representation and review objective change measured coverage and modeled exposure? When representation changes the selected accounts, which downstream applications change documented coverage, and how much uncertainty does incomplete dependency evidence leave? The first question explains why choices in graph construction matter. The second tests their consequences against independently collected consumer records.
+
+\section{Methods}
+\subsection{Graphs and review objectives}
+The original graph starts from high-impact npm packages and expands dependency observations from deps.dev. It contains 25,228 identifiers, including 2,745 bundled contexts, and 12,217 observed maintainer usernames. Registry membership supplies account associations. Repository endpoints are distinct normalized GitHub repository keys with an observed workflow directory. There are 7,171 such endpoints, including 7,158 with an observed upstream source. This is a seeded collection. The original fields were recorded over a collection window and have no shared cutoff.
+
+The name graph merges observations sharing a package identifier. The exact-version graph follows edges between matching package and version keys, and a maintained package seeds each retained version. Both graphs use the same repository observations. For account $m$, let $E_m$ be the endpoints reachable from its associated packages. For selection $S$, coverage counts the distinct endpoints in $\bigcup_{m\in S} E_m$. The selected share of observed account--repository pairs is $\sum_{m\in S}|E_m|/\sum_m|E_m|$. This share has a conditional interpretation under uniform single-account loss and perfect removal of selected account origins. Complete source exclusion counts endpoints with at least one source and all sources in $S$.
+
+Greedy coverage adds the account that reaches the most new repositories at each step. Exact union ranks accounts by $|E_m|$ and optimizes the additive pair objective at a fixed account count. These criteria can disagree because two accounts can reach many of the same repositories while contributing separate pairs.
+
+\subsection{Held-out application design}
+We froze a fresh sample of 100 ordinary-shaped identifiers from the original seeded graph before requesting new data. We acquired dependency graphs for 94 roots. Requiring dependency acquisition and a commit-pinned workflow-directory observation retained 70 root records mapping to 66 endpoints. We trained the name and version rankings on this cohort. The primary comparison uses the top five accounts from each additive ranking. The two selections share three accounts. We also examine the two alternative version selections tied at the cutoff.
+
+We collected consumer evidence after freezing the portfolios. We excluded pilot projects and known training repository keys from Awesome-Selfhosted, leaving 155 public upstream projects. The YunoHost frame contains 215 upstream projects with pinned root manifests after removing earlier keys and duplicate pinned commits. An upstream project is the comparison unit. We use the source commit observed at intake when available.
+
+We trace mandatory production paths from the directory that declares the starting dependencies. For npm we corroborate paths with Arborist's offline virtual tree. For pnpm version 9 we corroborate paths up to three edges with pnpm's offline listing. The exact-version registry join requires a canonical public npm tarball path or a matching SHA-512. A positive outcome requires a corroborated path and an exact-version registry observation listing a selected account. A negative outcome requires complete supported scope with no selected account in the relevant joins, or an independently corroborated empty production root. We retained incomplete pairs. Separate evidence checks examined Yarn, empty production roots, missing lockfiles and a Bun direct dependency. The technical supplement specifies each check and its scope.
+
+\subsection{Bounds with unresolved outcomes}
+Let $F_i$ contain the binary pairs $(N_i,V_i)$ consistent with the observed evidence for project $i$, where $N_i$ and $V_i$ denote name and version coverage. For either turnover $|V_i-N_i|$ or net change $V_i-N_i$, the lower and upper bounds average the smallest and largest possible per-project contributions over $F_i$. Every project remains in the denominator. This calculation requires no assumptions about the mechanism that left some comparisons unresolved. The bounds describe uncertainty within the observed catalogs.
+
+\section{Results}
+\subsection{Repository coverage and modeled exposure}
+At a budget of 100 on the original graph, greedy coverage reaches 5,538 of 7,171 repositories and the exact union ranking reaches 4,407. The corresponding shares of selected account--repository pairs are 11.48\% and 33.79\%. Greedy and exact union fully cover the observed source sets of 800 and 534 repositories, respectively. These differences quantify the consequence of ranking by different objectives at the same account count.
+
+Preserving version continuity reduces the original graph's observed account--repository pairs from 462,170 to 266,016, a 42.44\% drop. This result compares retained graph representations with common endpoint observations. It does not measure an effect on live deployment or guarantee that every retained version-continuous path can occur in an installation.
+
+\subsection{Which applications change coverage}
+Table~\ref{tab:paired} gives the final paired outcomes. Y213, Y276 and Y417 have name-only documented coverage. Y017 and Y208 have version-only documented coverage. Each alternative tie choice produces at least four confirmed changes. Three YunoHost projects switch under all three choices. An identical-portfolio control yields zero turnover.
+
+\begin{table}[ht]
+\centering
+\caption{Five-account paired outcomes after the evidence follow-ups.}
+\label{tab:paired}
+\begin{tabular}{lrr}
+\toprule
+Outcome & YunoHost & Awesome-Selfhosted\\
+\midrule
+Both & 88 & 63\\
+Neither & 71 & 25\\
+Name only & 3 & 0\\
+Version only & 2 & 0\\
+Unresolved & 51 & 67\\
+Total & 215 & 155\\
+Turnover bounds & 2.3--26.0\% & 0--43.2\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Y017 a retained lockfile path through \texttt{fullcalendar} 6.1.21, \texttt{@fullcalendar/core} 6.1.21 and \texttt{preact} 10.12.1 reaches a version-selected account. Both readers corroborate the positive location. All 21 locations in the supported root tree join to registry records, and none lists a name-selected account. The replication archive records equivalent evidence for all five confirmed cases.
+
+The initial YunoHost comparison resolves 112 pairs. Follow-up checks resolve 164 pairs in total and preserve the original five changes. Those changes set the turnover lower bound. Allowing every unresolved project to change coverage sets the upper bound. The observed evidence allows net change from $-23.7$ to $+22.3$ percentage points. In Awesome-Selfhosted, the initial comparison resolves 29 pairs and the combined follow-ups resolve 88. The two selections have equal coverage among the resolved cases, while the 67 unresolved projects allow either direction of net change. Differences in intake and lockfile support limit comparison between catalogs. At 50 accounts, an exploratory YunoHost contrast documents a separate name-only outcome for Y051.
+
+\section{Discussion and limits}
+The graph experiment illustrates why review objectives should be explicit. Maximizing distinct repository coverage and selecting a large share of observed account--repository pairs answer different planning questions. For the paired consumer comparison, a net count would obscure the identity of projects that enter or leave documented scope. A team considering a ranking change can list confirmed additions and removals, keep unresolved projects visible and retain the lockfile evidence for each judgment.
+
+The results concern declared production paths at observed commits. Registry association does not establish historical publishing authority, and the workflow-directory observation does not establish execution. Catalogs select public self-hosted projects. Their missing manifests, unsupported lockfiles and unresolved registry joins limit inference about other applications. The repository root can also differ from the directory selected by an installation recipe. The supplement reports a same-commit example where the recipe-selected frontend supplies documented paths missing from the upstream root. Estimating the effectiveness of a security control would require evidence on authority, deployment and intervention outcomes.
+
+\section{Conclusion}
+At the same budget, a change in graph representation can change which applications a supply-chain review covers. Our paired comparison documents five such changes and shows how unresolved evidence limits aggregate claims. Comparing application lists and recording unresolved cases makes the practical effect of the ranking choice visible.
+
+\section*{Data and code availability}
+The consumer replication archive accompanies the submission. It contains offline replay code, retained paired outcomes and pinned source references for the confirmed cases. The earlier graph-validation archive is public. Its identifying link is available to the editorial office during review.
+
+\section*{Funding and competing interests}
+This research received no external funding. The authors declare no competing interests relevant to this work.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+OpenAI Codex assisted with drafting, revision, literature checks, and development and checking of analysis scripts. The reported computations replay from retained inputs without a language model. The authors are responsible for the manuscript, its interpretation and its references.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references_q1}
+\end{document}
